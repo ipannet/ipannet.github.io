@@ -1,0 +1,31 @@
+# Public profile. Facts must match ../portfolio-private/SOURCE_VERIFICATION.md.
+- id: irfan
+  name: Muhammad Irfan Rusli
+  shortName: Irfan Rusli
+  identity: Networking and systems student who also builds web systems.
+  now: Bachelor of Computer Engineering Technology (Networking Systems) with Honours at Universiti Kuala Lumpur, since March 2026.
+  location: Yan, Kedah, Malaysia
+  email: irfanrusli233@gmail.com
+  linkedin: https://www.linkedin.com/in/muhammad-irfan-rusli
+  portrait:
+    src: ../assets/photos/hero-kptm-mural.jpg
+    alt: Irfan in a dark suit and red tie, smiling, in front of a colourful KPTM Alor Setar mural
+    caption: KPTM Alor Setar, 2025
+    credit: Still from KPTM's Anugerah Platinum video
+    ratio: portrait
+  facts:
+    - value: Anugerah Platinum
+      label: Top diploma award, 41st KPTM Convocation, December 2025
+      issuer: Kolej Poly-Tech MARA
+      basis: college
+      sources: [S1, S4, S5]
+    - value: CGPA 4.00
+      label: Diploma in Computer Science, Dean's List every semester
+      issuer: KPTM academic transcript
+      basis: issuer
+      sources: [L1]
+    - value: Gold
+      label: APJC Cisco NetAcad Riders 2025, Round 1
+      issuer: Cisco Networking Academy
+      basis: issuer
+      sources: [S20, S22]

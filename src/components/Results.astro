@@ -1,0 +1,28 @@
+---
+interface Props {
+  items: { label: string; result: string; award: boolean; date: string; issuer: string; basis: string }[];
+  title?: string;
+}
+const { items, title = 'Results' } = Astro.props;
+---
+<div class="results">
+  <h3 class="meta-line">{title}</h3>
+  <ol>
+    {items.map((b) => (
+      <li>
+        <span class="r-result">{b.result}</span>
+        <span class="r-label">{b.label}</span>
+        <span class="meta-line">{b.date} · {b.issuer}{b.basis === 'college' && ' · KPTM records'}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .results { margin-top: var(--s-6); }
+  h3 { margin-bottom: var(--s-2); }
+  ol { list-style: none; padding: 0; border-top: 1px solid var(--ink); }
+  li { display: grid; gap: 0.1rem; padding-block: var(--s-3); border-bottom: 1px solid var(--rule); }
+  .r-result { font: 850 var(--step-1)/1 var(--font-display); font-stretch: 70%; text-transform: uppercase; letter-spacing: 0.01em; }
+  .r-label { font-weight: 600; }
+</style>

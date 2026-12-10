@@ -1,0 +1,22 @@
+{
+  "name": "irfan-portfolio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "astro": "^7.5.0",
+    "three": "^0.187.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
+  }
+}

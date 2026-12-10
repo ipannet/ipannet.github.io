@@ -1,0 +1,42 @@
+---
+// Light / dark switch. Without a saved choice the page follows the system setting.
+---
+<button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75">
+    <circle cx="9" cy="9" r="7"></circle>
+    <path d="M9 2a7 7 0 0 0 0 14z" fill="currentColor" stroke="none"></path>
+  </svg>
+  <span class="label">Dark</span>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const isNight = () =>
+    root.dataset.theme ? root.dataset.theme === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const sync = () => {
+    if (!btn) return;
+    const night = isNight();
+    btn.setAttribute('aria-pressed', String(night));
+    document.dispatchEvent(new CustomEvent('themechange'));
+  };
+  btn?.addEventListener('click', () => {
+    const next = isNight() ? 'day' : 'night';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    sync();
+  });
+  sync();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    min-height: 44px; padding: 0 var(--s-3);
+    font: 500 0.875rem/1 var(--font-body); color: var(--ink);
+    background: transparent; border: 1px solid var(--rule); border-radius: var(--radius);
+    cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+  .theme-toggle:hover { border-color: var(--ink); }
+  @media (max-width: 40rem) { .theme-toggle .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .theme-toggle { padding: 0; width: 44px; justify-content: center; } }
+</style>

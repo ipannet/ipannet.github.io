@@ -1,0 +1,24 @@
+---
+// A small live network: nodes and links in ink, one vermilion packet hopping
+// from node to node. Turns with the pointer (desktop) or a drag (touch).
+// Decorative only; the cover reads the same without it.
+---
+<div class="netform" data-netform aria-hidden="true">
+  <canvas></canvas>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-netform]');
+  if (root) {
+    import('./network-form').then(({ mountNetwork }) => {
+      if (mountNetwork(root)) root.classList.add('is-live');
+    }).catch(() => {});
+  }
+</script>
+
+<style>
+  .netform { position: relative; aspect-ratio: 1; opacity: 0; transition: opacity 1s var(--ease); touch-action: pan-y; }
+  .netform.is-live { opacity: 1; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+</style>

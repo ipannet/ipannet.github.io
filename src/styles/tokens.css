@@ -1,0 +1,82 @@
+/*
+  Design tokens: editorial direction (2026-12-11). See docs/DESIGN_SYSTEM.md.
+  Paper and ink neutrals with one vermilion accent. The accent marks the key
+  moment only: the primary action, the current/active state, one detail per view.
+  Token names from the previous direction (--ground, --ink, --line …) are kept
+  so components share one vocabulary.
+*/
+:root {
+  --n1: #efede8;   /* paper */
+  --n2: #e4e1da;
+  --n3: #cfcbc2;   /* rule */
+  --n4: #b3aea4;
+  --n5: #8a867e;
+  --n6: #6f6c66;
+  --n7: #5c5a55;   /* muted text: 5.89:1 on paper */
+  --n8: #2b2a28;
+  --n9: #111110;   /* ink: 16.15:1 on paper */
+
+  --ground: var(--n1);
+  --surface: var(--n2);
+  --rule: var(--n3);
+  --rule-strong: var(--n4);
+  --ink: var(--n9);
+  --ink-muted: var(--n7);
+
+  --line: #c42e0c;          /* vermilion: 4.8:1 on paper */
+  --line-hover: #a32509;
+  --on-line: #ffffff;       /* 5.61:1 on vermilion */
+  --award: var(--ink);
+
+  --focus: var(--line);
+  color-scheme: light;
+
+  /* Type */
+  --font-display: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Archivo Variable', system-ui, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: var(--font-body);
+
+  --step--1: 0.875rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.75rem, 1.3rem + 2vw, 3.25rem);
+  --step-3: clamp(2.6rem, 1.6rem + 4.4vw, 5.75rem);
+  --step-4: clamp(3.25rem, 1.8rem + 7.5vw, 9.5rem);
+
+  /* Space (4px base) */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 9rem;
+
+  /* Layout: 12-column grid with a generous outer margin */
+  --gutter: clamp(1rem, 2.4vw, 2rem);
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  --measure: 66ch;
+  --radius: 2px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms;
+  --t-mid: 300ms;
+  --t-reveal: 900ms;
+}
+
+/* Dark: ink paper, designed rather than inverted */
+:root[data-theme='night'] {
+  --n1: #111110; --n2: #1b1a19; --n3: #2d2c2a; --n4: #42403d; --n5: #6b6863;
+  --n6: #8a867e; --n7: #a5a29b; --n8: #d6d3cc; --n9: #efede8;
+  --line: #ff5a2e; --line-hover: #ff7a55; --on-line: #111110;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) {
+    --n1: #111110; --n2: #1b1a19; --n3: #2d2c2a; --n4: #42403d; --n5: #6b6863;
+    --n6: #8a867e; --n7: #a5a29b; --n8: #d6d3cc; --n9: #efede8;
+    --line: #ff5a2e; --line-hover: #ff7a55; --on-line: #111110;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-mid: 0ms; --t-reveal: 0ms; }
+}

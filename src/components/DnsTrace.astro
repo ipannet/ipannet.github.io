@@ -1,0 +1,118 @@
+---
+/*
+  "Trace a lookup": a stepper through one recursive DNS lookup.
+  Names and addresses are documentation examples (example.com, 192.0.2.0/24, RFC 2606 / RFC 5737).
+  Without JavaScript every step is visible as a plain ordered list.
+*/
+const hops = ['Your PC', 'Local DNS', 'Root', '.com', 'example.com'];
+const steps = [
+  { at: 0, title: 'The question', text: 'A browser needs the address of www.example.com. The PC checks its own cache first and finds nothing, so it asks the DNS server it was given: 192.0.2.53.' },
+  { at: 1, title: 'Ask the local server', text: 'The local DNS server holds no zone for example.com and has no cached answer, so it starts a recursive lookup on the PC\'s behalf.' },
+  { at: 2, title: 'Root server', text: 'A root server does not know the host, but it knows who runs .com and refers the local server there.' },
+  { at: 3, title: 'Top-level domain', text: 'The .com server refers it on to the name servers that are authoritative for example.com.' },
+  { at: 4, title: 'Authoritative answer', text: 'example.com\'s server answers with its A record: www.example.com is 192.0.2.80.' },
+  { at: 1, title: 'Cache and reply', text: 'The local server replies to the PC and can cache the answer for up to its time-to-live (TTL), so a repeat request can be answered without those queries. The browser connects to 192.0.2.80.' },
+];
+---
+<section class="trace" aria-labelledby="trace-title" data-trace>
+  <h3 id="trace-title">Trace a lookup</h3>
+  <p class="note">This example uses the reserved domain example.com and documentation IP addresses.</p>
+
+  <ol class="hops" aria-hidden="true">
+    {hops.map((h, i) => <li data-hop={i}><span class="dot"></span><span class="hop-name">{h}</span></li>)}
+  </ol>
+
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li data-step={i} data-at={s.at}>
+        <span class="mono step-no">Step {i + 1} of {steps.length}</span>
+        <strong>{s.title}</strong>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="controls" hidden>
+    <button type="button" data-prev>Back</button>
+    <button type="button" data-next class="next">Next step</button>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trace]').forEach((root) => {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const hops = [...root.querySelectorAll<HTMLElement>('[data-hop]')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    let i = 0;
+    const show = (announce: boolean) => {
+      steps.forEach((s, n) => (s.hidden = n !== i));
+      const at = Number(steps[i].dataset.at);
+      const reach = Math.max(...steps.slice(0, i + 1).map((s) => Number(s.dataset.at)));
+      hops.forEach((h, n) => {
+        h.classList.toggle('current', n === at);
+        h.classList.toggle('visited', n <= reach);
+      });
+      prev.disabled = i === 0;
+      next.textContent = i === steps.length - 1 ? 'Start again' : 'Next step';
+      if (announce) live.textContent = `Step ${i + 1} of ${steps.length}: ${steps[i].querySelector('strong')!.textContent}. ${steps[i].querySelector('p')!.textContent}`;
+    };
+    prev.addEventListener('click', () => { if (i > 0) { i--; show(true); } });
+    next.addEventListener('click', () => { i = i === steps.length - 1 ? 0 : i + 1; show(true); });
+    root.querySelector<HTMLElement>('.controls')!.hidden = false;
+    root.classList.add('enhanced');
+    show(false);
+  });
+</script>
+
+<style>
+  .trace { margin-top: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--ink); max-width: 52rem; }
+  h3 { font: 850 var(--step-2)/0.92 var(--font-display); font-stretch: 62%; text-transform: uppercase; }
+  .note { margin-top: var(--s-1); color: var(--ink-muted); font-size: var(--step--1); }
+
+  .hops { display: none; }
+  .enhanced .hops {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none; margin: var(--s-6) 0 var(--s-5); padding: 0; position: relative;
+  }
+  .enhanced .hops::before {
+    content: ''; position: absolute; left: 10%; right: 10%; top: 0.55rem; height: 4px;
+    background: var(--rule);
+  }
+  .hops li { display: grid; justify-items: center; gap: var(--s-2); position: relative; text-align: center; }
+  .dot {
+    width: 1.1rem; height: 1.1rem; border-radius: 50%;
+    background: var(--ground); border: 3px solid var(--rule-strong);
+    transition: background-color var(--t-mid) var(--ease), border-color var(--t-mid) var(--ease), transform var(--t-mid) var(--ease);
+  }
+  .hop-name { font: 500 0.8125rem/1.2 var(--font-body); color: var(--ink-muted); }
+  .hops .visited .dot { border-color: var(--line); }
+  .hops .current .dot { background: var(--line); border-color: var(--line); transform: scale(1.25); }
+  .hops .current .hop-name { color: var(--ink); }
+
+  .steps { margin: var(--s-4) 0 0; padding-left: 1.25rem; display: grid; gap: var(--s-4); }
+  .enhanced .steps { list-style: none; padding: 0; min-height: 8.5rem; }
+  .steps li { display: grid; gap: var(--s-1); }
+  .steps li[hidden] { display: none; }
+  .step-no { color: var(--line); font-weight: 600; }
+  .steps strong { font-family: var(--font-display); font-size: var(--step-0); }
+  .steps p { max-width: 60ch; }
+
+  .controls { display: flex; gap: var(--s-3); margin-top: var(--s-4); }
+  .controls button {
+    min-height: 44px; padding: 0 var(--s-5); cursor: pointer;
+    font: 650 0.9375rem/1 var(--font-body); color: var(--ink);
+    background: transparent; border: 1.5px solid var(--ink); border-radius: var(--radius);
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .controls button:hover:not(:disabled) { background: var(--ink); color: var(--ground); }
+  .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .controls .next { background: var(--line); border-color: var(--line); color: var(--on-line); }
+  .controls .next:hover { background: var(--line-hover); border-color: var(--line-hover); color: var(--on-line); }
+
+  @media (max-width: 30rem) {
+    .hop-name { font-size: 0.6875rem; }
+  }
+</style>

@@ -1,0 +1,128 @@
+---
+// One large case study. `layout` sets where the visual and text sit on the 12-column grid.
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import DnsTrace from './DnsTrace.astro';
+import Results from './Results.astro';
+
+type Layout = 'left' | 'right' | 'wide' | 'type';
+interface Props { entry: CollectionEntry<'chapters'>; layout: Layout; index: number; total: number }
+const { entry, layout } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const slug = entry.id.replace(/^\d+-/, '');
+const [main, second] = d.photos;
+const sizes = layout === 'wide' ? '(min-width: 40rem) 92vw, 100vw' : '(min-width: 64rem) 58vw, 92vw';
+---
+<article id={slug} class:list={['case', 'grid', `case--${layout}`]} aria-labelledby={`${slug}-title`}>
+  <div class="visual" data-reveal="clip">
+    {main ? (
+      <figure class="ph ph-main">
+        <div class="ph-crop">
+          <Picture src={main.src} alt={main.alt} formats={['avif', 'webp']}
+            widths={[480, 800, 1200, 1800].filter((w) => w <= main.src.width)} sizes={sizes} loading="lazy" decoding="async" />
+        </div>
+        <figcaption class="meta-line">{main.caption}{main.credit && ` · ${main.credit}`}</figcaption>
+      </figure>
+    ) : (
+      <div class="plate" aria-hidden="true">
+        <span class="plate-place">{d.place}</span>
+        <span class="plate-period">{d.period}</span>
+      </div>
+    )}
+    {second && (
+      <figure class="ph ph-second">
+        <div class="ph-crop">
+          <Picture src={second.src} alt={second.alt} formats={['avif', 'webp']}
+            widths={[480, 800].filter((w) => w <= second.src.width)} sizes="(min-width: 64rem) 22vw, 50vw" loading="lazy" decoding="async" />
+        </div>
+        <figcaption class="meta-line">{second.caption}</figcaption>
+      </figure>
+    )}
+  </div>
+
+  <div class="text" data-reveal>
+    <p class="meta-line case-meta"><span>{d.period}</span><span>{d.type}</span>{d.tech && <span>{d.tech}</span>}</p>
+    <h3 id={`${slug}-title`} class="case-title">{d.name}</h3>
+    <div class="body"><Content /></div>
+    {d.basis === 'college' && <p class="meta-line basis">Recorded in KPTM Alor Setar's award documents.</p>}
+  </div>
+
+  {d.branches.length > 0 && (
+    <div class="results-col" data-reveal><Results items={d.branches} /></div>
+  )}
+
+  {d.feature === 'dns-trace' && <div class="feature" data-reveal><DnsTrace /></div>}
+</article>
+
+<style>
+  .case { row-gap: var(--s-6); align-items: start; margin-bottom: clamp(6rem, 13vw, 12rem); }
+
+  .ph { margin: 0; }
+  .ph-crop { overflow: hidden; background: var(--surface); }
+  .ph-crop :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--ease); }
+  .case:hover .ph-crop :global(img) { scale: 1.035; }
+  .ph figcaption { margin-top: var(--s-2); }
+  .ph-main .ph-crop { aspect-ratio: 4 / 5; }
+  .ph-second { width: 46%; margin-top: -30%; margin-left: auto; position: relative; z-index: 1; border: var(--s-2) solid var(--ground); border-bottom: 0; background: var(--ground); }
+  .ph-second .ph-crop { aspect-ratio: 4 / 5; }
+
+  .case-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: var(--s-4); }
+  .case-meta span + span::before {
+    content: ''; display: inline-block; width: 1.25rem; height: 1px; margin-right: 1rem;
+    background: currentColor; vertical-align: middle;
+  }
+  .case-title { font: 850 var(--step-3)/0.88 var(--font-display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.015em; }
+  .body { margin-top: var(--s-5); }
+  .body :global(ul) { padding-left: 1.1rem; margin-top: var(--s-3); }
+  .body :global(li + li) { margin-top: var(--s-2); }
+  .body :global(li::marker) { color: var(--line); }
+  .body :global(p + ul), .body :global(ul + p) { margin-top: var(--s-4); }
+  .basis { margin-top: var(--s-4); }
+
+  /* left: big visual on the left, text in the right third */
+  .case--left .visual { grid-column: 1 / 8; grid-row: 1 / 3; }
+  .case--left .text { grid-column: 9 / -1; align-self: start; padding-top: var(--s-8); }
+  .case--left .results-col { grid-column: 9 / -1; }
+
+  /* right: visual on the right, offset down; text on the left */
+  .case--right .visual { grid-column: 7 / 12; grid-row: 1 / 3; margin-top: var(--s-8); }
+  .case--right .text { grid-column: 1 / 6; grid-row: 1; }
+  .case--right .feature { grid-column: 1 / 6; grid-row: 2; }
+  .case--right .ph-main .ph-crop { aspect-ratio: 3 / 4; }
+
+  /* wide: full-width image, text and results side by side below */
+  .case--wide .visual { grid-column: 1 / -1; }
+  .case--wide .ph-main .ph-crop { aspect-ratio: 16 / 9; }
+  .case--wide .text { grid-column: 1 / 7; }
+  .case--wide .results-col { grid-column: 8 / -1; }
+  .case--wide .results-col :global(.results) { margin-top: 0; }
+
+  /* type: no photo, a typographic plate */
+  .case--type .visual { grid-column: 2 / 8; }
+  .case--type .text { grid-column: 9 / -1; padding-top: var(--s-6); }
+  .plate {
+    aspect-ratio: 5 / 4; background: var(--ink); color: var(--ground);
+    display: grid; align-content: space-between; padding: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .plate-place { font: 500 1rem/1.3 var(--font-body); color: var(--n4); }
+  .plate-period {
+    font: 850 clamp(2.5rem, 1rem + 6vw, 7rem)/0.88 var(--font-display); font-stretch: 62%;
+    text-transform: uppercase; letter-spacing: -0.01em; max-width: 8ch;
+  }
+  .plate-period::after { content: ''; display: block; width: 3rem; height: 4px; margin-top: var(--s-5); background: var(--line); }
+
+  @media (max-width: 64rem) {
+    .case .visual, .case .text, .case .results-col, .case .feature { grid-column: 1 / -1 !important; grid-row: auto !important; margin-top: 0; padding-top: 0; }
+    .case--right .visual { order: -1; }
+    .case .text { max-width: 40rem; }
+    .case--left .ph-main .ph-crop, .case--right .ph-main .ph-crop { aspect-ratio: 4 / 3; }
+    .ph-second { width: 40%; margin-top: -22%; }
+    .visual { display: grid; }
+  }
+  @media (max-width: 40rem) {
+    .case--wide .ph-main .ph-crop { aspect-ratio: 4 / 3; }
+    .ph-second { width: 60%; margin-top: var(--s-4); border: 0; }
+  }
+</style>

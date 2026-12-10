@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const all = (await getCollection('certificates')).sort((a, b) => a.id.localeCompare(b.id));
+const groups = [
+  { kind: 'academic', title: 'Academic record' },
+  { kind: 'competition', title: 'Competitions' },
+  { kind: 'copyright', title: 'Copyright' },
+  { kind: 'publication', title: 'Publication' },
+  { kind: 'course', title: 'Courses and training' },
+  { kind: 'appointment', title: 'Appointments' },
+  { kind: 'programme', title: 'Programmes' },
+] as const;
+
+// Awards that appear only in KPTM Alor Setar's own documents (no certificate held).
+const collegeRecords = [
+  { title: 'Anugerah Platinum, diploma level, 41st KPTM Convocation', date: '21 Dec 2025' },
+  { title: 'Overall Best Award (Anugerah Terbaik Keseluruhan), Majlis Apresiasi Siswa 2025', date: '28 Jul 2025' },
+  { title: 'Best Programme award, CC104, Majlis Apresiasi Siswa', date: '2024 and 2025' },
+  { title: 'Badminton men\'s doubles, bronze, SUAP', date: '2024 and 2025' },
+];
+---
+<Base title="Evidence · Irfan Rusli" description="The certificates and records behind every result on Irfan Rusli's portfolio.">
+  <section class="container page" aria-labelledby="ev-title">
+    <h1 id="ev-title">Evidence</h1>
+    <p class="lede">The certificates, results lists and college records behind this site, each with its issuer and date. Scans aren't posted because they carry ID and serial numbers.</p>
+
+    {groups.map((g) => {
+      const items = all.filter((c) => c.data.kind === g.kind);
+      return items.length > 0 && (
+        <section class="group" aria-labelledby={`g-${g.kind}`}>
+          <h2 id={`g-${g.kind}`}>{g.title}</h2>
+          <ol>
+            {items.map((c) => (
+              <li>
+                <span class="title">{c.data.title}</span>
+                <span class="issuer">{c.data.issuer}</span>
+                <span class="date mono">{c.data.date}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })}
+
+    <section class="group" aria-labelledby="g-college">
+      <h2 id="g-college">Recorded by KPTM Alor Setar</h2>
+      <p class="sub">These come from the college's award and nomination documents rather than a certificate I hold.</p>
+      <ol>
+        {collegeRecords.map((r) => (
+          <li>
+            <span class="title">{r.title}</span>
+            <span class="issuer">KPTM Alor Setar records</span>
+            <span class="date mono">{r.date}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <p class="back"><a class="btn" href="/#work">Back to the work</a></p>
+  </section>
+</Base>
+
+<style>
+  .page { padding-block: var(--s-8) var(--s-9); }
+  .lede { margin-top: var(--s-6); font: italic 400 clamp(1.4rem, 1.1rem + 1.2vw, 2.25rem)/1.2 var(--font-serif); max-width: 34ch; }
+  .group { margin-top: var(--s-8); }
+  .group h2 { font-size: var(--step-2); margin-bottom: var(--s-4); }
+  .sub { color: var(--ink-muted); margin-bottom: var(--s-3); }
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  li {
+    display: grid; gap: var(--s-1) var(--s-5); padding-block: var(--s-4);
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 48rem) { li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 11rem; align-items: baseline; } }
+  .title { font-weight: 700; }
+  .issuer { color: var(--ink-muted); }
+  .date { color: var(--ink-muted); }
+  @media (min-width: 48rem) { .date { text-align: right; } }
+  .back { margin-top: var(--s-7); }
+</style>

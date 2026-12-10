@@ -1,0 +1,183 @@
+---
+// Magazine-cover opening: oversized name, portrait on an offset column,
+// a small live network form overlapping the photo, cover lines to the work.
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import NetworkForm from './NetworkForm.astro';
+
+interface Props {
+  profile: CollectionEntry<'profile'>['data'];
+  coverlines: { slug: string; name: string; tagline: string }[];
+}
+const { profile: p, coverlines } = Astro.props;
+const [first, ...rest] = p.name.split(' ');
+const surname = rest.pop();
+const given = rest.join(' ');
+---
+<section class="cover grid" aria-labelledby="cover-name">
+  <h1 id="cover-name" class="masthead" aria-label={p.name}>
+    <span class="mh-first">{first}</span>
+    <span class="mh-line mh-1">{given}</span>
+    <span class="mh-line mh-2">{surname}</span>
+  </h1>
+
+  <figure class="portrait" data-portrait>
+    <div class="portrait-frame">
+      <Picture
+        src={p.portrait.src}
+        alt={p.portrait.alt}
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1200].filter((w) => w <= p.portrait.src.width)}
+        sizes="(min-width: 64rem) 36vw, (min-width: 40rem) 58vw, 92vw"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="meta-line">{p.portrait.caption}{p.portrait.credit && ` · ${p.portrait.credit}`}</figcaption>
+  </figure>
+
+  <div class="net"><NetworkForm /></div>
+
+  <div class="intro">
+    <p class="deck serif">{p.identity}</p>
+    <p class="now">{p.now}</p>
+    <div class="actions">
+      <a class="btn btn-accent" href={`mailto:${p.email}`}>Email me</a>
+      <a class="btn" href={p.linkedin} rel="noopener">LinkedIn</a>
+      {p.cv && <a class="btn" href={p.cv} download>Download CV</a>}
+    </div>
+  </div>
+
+  <ul class="coverlines" aria-label="Selected work">
+    {coverlines.map((c) => (
+      <li><a href={`#${c.slug}`}><span class="cl-k">{c.name}</span> <span class="cl-t">{c.tagline}</span></a></li>
+    ))}
+  </ul>
+
+  <ol class="facts" aria-label="Key facts">
+    {p.facts.map((f) => (
+      <li>
+        <span class="f-value">{f.value}</span>
+        <span class="f-label">{f.label}</span>
+        <span class="meta-line">{f.basis === 'college' ? `${f.issuer} records` : f.issuer}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  // The portrait leans a little towards the pointer. Off under reduced motion and on touch.
+  const fig = document.querySelector<HTMLElement>('[data-portrait]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  if (fig && matchMedia('(pointer: fine)').matches) {
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      fig.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+      fig.style.setProperty('--ry', `${(x * 5).toFixed(2)}deg`);
+      fig.style.setProperty('--px', `${(-x * 14).toFixed(1)}px`);
+      fig.style.setProperty('--py', `${(-y * 14).toFixed(1)}px`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      if (calm.matches || scrollY > innerHeight) return;
+      tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .cover {
+    position: relative; overflow: clip;
+    padding-top: clamp(1rem, 3vw, 2.5rem); padding-bottom: var(--s-6);
+    min-height: calc(100svh - 3.5rem);
+    grid-template-rows: auto auto 1fr auto;
+    align-content: start;
+  }
+
+  .masthead {
+    grid-column: 1 / -1; grid-row: 1 / 3; align-self: start;
+    position: relative; z-index: 3; pointer-events: none;
+    display: grid; font-size: clamp(5rem, 19vw, 20rem); line-height: 0.8; letter-spacing: -0.02em;
+  }
+  .mh-first {
+    font-size: clamp(1rem, 0.6rem + 1.4vw, 1.75rem); font-weight: 600; font-stretch: 100%;
+    letter-spacing: 0.04em; line-height: 1; margin-bottom: 0.6rem;
+  }
+  .mh-2 { padding-left: 16%; }
+
+  .portrait {
+    grid-column: 8 / -1; grid-row: 1 / 4; z-index: 1; margin: 0;
+    margin-top: clamp(4rem, 9vw, 9rem);
+    perspective: 900px;
+  }
+  .portrait-frame {
+    overflow: hidden; aspect-ratio: 4 / 5; background: var(--surface);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 120ms linear;
+  }
+  .portrait-frame :global(img) {
+    width: 100%; height: 100%; object-fit: cover; scale: 1.06;
+    translate: var(--px, 0) var(--py, 0);
+  }
+  .portrait figcaption { margin-top: var(--s-2); }
+
+  .net {
+    grid-column: 6 / 9; grid-row: 3; z-index: 2; align-self: end;
+    width: 100%; max-width: 17rem; justify-self: end; margin-right: -3rem; margin-bottom: 2rem;
+  }
+
+  .intro { grid-column: 1 / 7; grid-row: 3; align-self: end; margin-top: var(--s-7); z-index: 3; }
+  .deck {
+    font-size: clamp(1.6rem, 1.1rem + 1.8vw, 3rem); line-height: 1.1; letter-spacing: -0.01em;
+    max-width: 20ch; text-wrap: balance;
+  }
+  .now { margin-top: var(--s-4); color: var(--ink-muted); max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
+
+  .coverlines {
+    grid-column: 1 / 8; grid-row: 4; list-style: none; padding: 0;
+    margin-top: var(--s-7); display: grid; gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .coverlines a {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem;
+    min-height: 44px; padding-block: 0.55rem; text-decoration: none; color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+  }
+  .cl-k {
+    font: 800 1.0625rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em;
+    color: var(--ink); transition: color var(--t-fast) var(--ease);
+  }
+  .cl-t { transition: translate var(--t-mid) var(--ease); }
+  .coverlines a:hover .cl-k, .coverlines a:focus-visible .cl-k { color: var(--line); }
+  .coverlines a:hover .cl-t { translate: 0.3rem 0; }
+
+  .facts {
+    grid-column: 8 / -1; grid-row: 4; list-style: none; padding: 0;
+    margin-top: var(--s-7); display: grid; gap: var(--s-4); align-content: start;
+  }
+  .facts li { display: grid; gap: 0.15rem; padding-top: var(--s-3); border-top: 1px solid var(--ink); }
+  .f-value { font: 850 var(--step-2)/0.95 var(--font-display); font-stretch: 62%; text-transform: uppercase; }
+  .facts li:first-child .f-value { color: var(--line); }
+  .f-label { font-weight: 600; }
+
+  @media (max-width: 64rem) {
+    .portrait { grid-column: 7 / -1; }
+    .net { grid-column: 6 / 8; margin-right: -2rem; max-width: 12rem; }
+    .intro { grid-column: 1 / 6; }
+    .coverlines { grid-column: 1 / -1; }
+    .facts { grid-column: 1 / -1; grid-row: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 40rem) {
+    .cover { min-height: auto; grid-template-rows: none; }
+    .masthead { grid-row: 1; font-size: 27vw; }
+    .portrait { grid-column: 1 / -1; grid-row: 2; margin-top: var(--s-5); width: 86%; justify-self: end; }
+    .net { grid-column: 1 / 3; grid-row: 2; align-self: start; justify-self: start; margin: 0 0 0 -0.5rem; max-width: 9.5rem; }
+    .intro { grid-column: 1 / -1; grid-row: 3; margin-top: var(--s-7); }
+    .coverlines { grid-row: 4; }
+    .facts { grid-row: 5; grid-template-columns: 1fr; }
+  }
+</style>

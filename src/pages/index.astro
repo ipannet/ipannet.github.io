@@ -1,0 +1,105 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import CaseStudy from '../components/CaseStudy.astro';
+import Chapter from '../components/Chapter.astro';
+
+const profile = await getEntry('profile', 'irfan');
+if (!profile) throw new Error('profile.yaml: entry "irfan" missing');
+const p = profile.data;
+const all = await getCollection('chapters');
+const byOrder = (a: (typeof all)[number], b: (typeof all)[number]) => a.data.order - b.data.order;
+const work = all.filter((c) => c.data.group === 'work').sort(byOrder);
+const path = all.filter((c) => c.data.group === 'path').sort(byOrder);
+
+const layouts = ['left', 'wide', 'right', 'type'] as const;
+const coverlines = work.map((w) => ({ slug: w.id.replace(/^\d+-/, ''), name: w.data.name, tagline: w.data.tagline ?? '' }));
+---
+<Base
+  title="Muhammad Irfan Rusli · Networking and systems"
+  description="Computer engineering (networking) student at UniKL. Anugerah Platinum 2025, Cisco NetAcad Riders Gold, and MyCounsel, a counselling system that won four awards."
+>
+  <Hero profile={p} coverlines={coverlines} />
+
+  <section id="work" class="work" aria-labelledby="work-title">
+    <div class="grid section-head">
+      <h2 id="work-title" data-reveal>Selected work</h2>
+      <p class="section-intro" data-reveal>Four pieces of work, from a system I built to the networks I competed on. The <a href="/certificates">Evidence</a> page lists the certificates and college records behind these results.</p>
+    </div>
+    {work.map((w, i) => <CaseStudy entry={w} layout={layouts[i % layouts.length]} index={i} total={work.length} />)}
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="grid section-head">
+      <h2 id="about-title" data-reveal>About</h2>
+      <blockquote class="pull serif" data-reveal>
+        <p>I started at a religious school with little computing, and it gave me the discipline I brought to networking.</p>
+      </blockquote>
+    </div>
+    <ol class="chapters">
+      {path.map((c, i) => <Chapter entry={c} flip={i % 2 === 1} />)}
+    </ol>
+  </section>
+
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <div class="grid">
+      <h2 id="contact-title" class="contact-lead serif" data-reveal>Looking for networking and IT internships and part-time work alongside my degree.</h2>
+      <a class="mail sweep" href={`mailto:${p.email}`} data-reveal>{p.email}</a>
+      <p class="contact-meta" data-reveal>
+        <a class="sweep" href={p.linkedin} rel="noopener">LinkedIn</a>
+        <span>Based in {p.location}</span>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .work { padding-top: clamp(6rem, 13vw, 11rem); }
+  .section-head { align-items: end; row-gap: var(--s-5); margin-bottom: clamp(3rem, 7vw, 6rem); }
+  .section-head h2 { grid-column: 1 / 8; }
+  .section-intro { grid-column: 9 / -1; color: var(--ink-muted); max-width: 36ch; }
+  .section-intro a { color: var(--ink); }
+
+  .about { padding-block: clamp(4rem, 9vw, 8rem) clamp(4rem, 9vw, 8rem); border-top: 1px solid var(--ink); }
+  .about .section-head h2 { grid-column: 1 / -1; padding-top: var(--s-5); }
+  .pull { grid-column: 3 / 12; margin: 0; }
+  .pull p {
+    max-width: none; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.75rem); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance;
+  }
+  .pull p::before { content: '\201C'; color: var(--line); }
+  .pull p::after { content: '\201D'; color: var(--line); }
+  .chapters { list-style: none; padding: 0; }
+
+  /* Contact stays an ink band in both themes, with the on-ink accent */
+  .contact {
+    --ground: #efede8; --n4: #a5a29b; --line: #ff5a2e;
+    background: #111110; color: var(--ground); padding-block: clamp(5rem, 11vw, 10rem);
+    border-top: 1px solid var(--rule);
+  }
+  .contact-lead {
+    grid-column: 1 / 9; font-size: clamp(1.6rem, 1.1rem + 2vw, 3.25rem); line-height: 1.12;
+    color: var(--n4); text-transform: none; letter-spacing: 0; font-stretch: 100%;
+  }
+  .mail {
+    grid-column: 1 / -1; justify-self: start; margin-top: var(--s-6);
+    font: 850 clamp(1.9rem, 0.4rem + 6.6vw, 8rem)/1 var(--font-display); font-stretch: 62%;
+    text-transform: uppercase; letter-spacing: -0.01em; color: var(--ground);
+  }
+  .mail::after { height: 3px; bottom: -0.1em; background: var(--line); }
+  .mail:hover { color: var(--line); }
+  .contact-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin-top: var(--s-6); color: var(--n4); }
+  .contact-meta a { color: var(--ground); min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+  .contact-meta a:hover { color: var(--line); }
+  .contact-meta a.sweep::after { bottom: 0.6rem; }
+  .contact-meta span { display: inline-flex; align-items: center; }
+  .contact :focus-visible { outline-color: var(--line); }
+
+  @media (max-width: 64rem) {
+    .section-head h2, .section-intro, .pull { grid-column: 1 / -1; }
+    .contact-lead { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
+    .mail { font-size: 8.6vw; }
+  }
+</style>

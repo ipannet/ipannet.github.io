@@ -1,0 +1,121 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/newsreader/latin-400-italic.css';
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#efede8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <!-- Apply a saved theme before first paint, and mark JS as running for the reveals. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'day' || t === 'night') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-header>
+      <a class="wordmark" href="/">Irfan Rusli</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a class="sweep" href="/#work">Work</a></li>
+          <li><a class="sweep" href="/#about">About</a></li>
+          <li><a class="sweep" href="/certificates">Evidence</a></li>
+          <li><a class="sweep" href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer grid">
+      <p>© {new Date().getFullYear()} Muhammad Irfan Rusli</p>
+      <p>Set in Archivo and Newsreader.</p>
+    </footer>
+
+    <script>
+      // Header gains a rule once the page has moved.
+      const header = document.querySelector('[data-header]');
+      const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Scroll reveals: each block once, with a small stagger inside a group.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+        const group = el.parentElement ? [...el.parentElement.querySelectorAll(':scope > [data-reveal]')] : [];
+        el.style.setProperty('--d', `${Math.max(0, group.indexOf(el)) * 90}ms`);
+        io.observe(el);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: var(--s-5);
+    min-height: 3.5rem; padding-inline: var(--pad);
+    background: var(--ground);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--t-mid) var(--ease), background-color var(--t-mid) var(--ease);
+  }
+  .site-header.is-scrolled { border-bottom-color: var(--rule); }
+  .wordmark {
+    margin-right: auto; white-space: nowrap; text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 44px;
+    font: 800 1rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em;
+  }
+  .wordmark:hover { color: var(--ink); }
+  nav ul { display: flex; gap: clamp(0.9rem, 2.6vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; font-size: 0.9375rem; }
+  nav a:hover { color: var(--ink); }
+  nav a.sweep::after { bottom: 0.7rem; }
+  @media (max-width: 30rem) {
+    .site-header { gap: var(--s-3); }
+    nav ul { gap: 0.75rem; }
+    nav a { font-size: 0.875rem; }
+    .wordmark { font-size: 0.875rem; }
+  }
+  .site-footer {
+    padding-block: var(--s-5) var(--s-6); background: #111110; color: #a5a29b;
+    font-size: 0.8125rem; border-top: 1px solid #2d2c2a;
+  }
+  .site-footer p:first-child { grid-column: 1 / 6; }
+  .site-footer p:last-child { grid-column: 6 / -1; text-align: right; justify-self: end; }
+  @media (max-width: 40rem) {
+    .site-footer p:first-child, .site-footer p:last-child { grid-column: 1 / -1; text-align: left; justify-self: start; }
+  }
+</style>
